@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Reality slovník</title>
-<meta name="claude:search" content="Česko-slovenská denní slovní hra ve stylu Wordle. Na šest pokusů uhádneš pětipísmenné slovo z reality show, seznamovacích pořadů a soutěží, zejména z nabídky Oneplay. Háčky a čárky se počítají, s nápovědou a vysvětlením po hře.">
+<meta name="claude:search" content="Česko-slovenská denní slovní hra ve stylu Wordle. Na šest pokusů uhádneš slovo o 4 až 7 písmenech z reality show, seznamovacích pořadů a soutěží, zejména z nabídky Oneplay. Háčky a čárky se počítají, s nápovědou a vysvětlením po hře.">
 <meta name="description" content="Česko-slovenská denní slovní hra ve stylu Wordle. Každý den jedno slovo z reality show a seznamovacích pořadů.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Reality slovník">
@@ -77,6 +77,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .prov b{font:600 11px/1 Rubik,sans-serif;letter-spacing:.08em;text-transform:uppercase;display:block;margin-bottom:3px;font-style:normal}
 .tag{background:var(--indigo);color:#fff;border-radius:999px;padding:3px 12px;font-weight:600}
 #num{margin-inline-start:auto}
+.imp{background:light-dark(#fff1dc,#3a2a12);border-left:4px solid var(--mid);padding:8px 12px;border-radius:8px}
 .hint{margin:0 0 12px;text-align:center;font-size:15px}
 .hint.on{text-align:start;background:light-dark(#f1ebde,#222c52);border-radius:10px;padding:10px 14px}
 .hb{border:1px dashed var(--muted);background:transparent;border-radius:999px;padding:8px 16px;min-height:44px;color:var(--ink)}
@@ -85,9 +86,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .cmp .ch{font-size:17px}.cmp .sm{color:var(--muted);font-size:14px;margin:2px 0 8px}
 .dist span{width:14px;text-align:center}
 .next{margin-top:12px;font-size:15px}.next b{font-variant-numeric:tabular-nums}
-#grid{display:grid;grid-template-rows:repeat(6,1fr);gap:6px;width:min(100%,340px);margin:0 auto}
-.row{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
-.t{aspect-ratio:1;display:grid;place-items:center;border:2px solid var(--line);border-radius:8px;font:800 clamp(24px,7vw,32px)/1 Rubik,sans-serif;text-transform:uppercase;background:var(--card)}
+#grid{display:grid;grid-template-rows:repeat(6,1fr);gap:6px;width:min(100%,calc(var(--n,5) * 68px));margin:0 auto}
+.row{display:grid;grid-template-columns:repeat(var(--n,5),1fr);gap:6px}
+.t{aspect-ratio:1;display:grid;place-items:center;border:2px solid var(--line);border-radius:8px;font:800 clamp(18px,calc(35vw / var(--n,5)),32px)/1 Rubik,sans-serif;text-transform:uppercase;background:var(--card)}
 .t.f{border-color:var(--muted);animation:pop .12s}
 .t.ok,.t.mid,.t.no{color:#fff;border-color:transparent}
 .t.ok{background:var(--ok)}.t.mid{background:var(--mid)}.t.no{background:var(--no)}
@@ -177,14 +178,15 @@ small.note{display:block;margin-top:8px;color:#c4cbe6;font-size:13px}
   <summary>Odkud slova jsou (<span id="cnt"></span> slov)</summary>
   <p>Slova jsou z reality show, hlavně z nabídky Oneplay (Love Island, Bachelor, Farma, Party Shore a další), k tomu z české a slovenské soutěžní scény a obecného slangu. Háčky a čárky se počítají: Č není C a Á není A.</p>
   <ul id="cats"></ul>
-  <small class="note">Tipovat můžeš jakékoli pětipísmenné slovo — slovník kontroluje jen hledané slovo, ne tvoje pokusy.</small>
+  <small class="note">Tipovat můžeš jakékoli slovo správné délky — slovník kontroluje jen hledané slovo, ne tvoje pokusy.</small>
  </details>
 </section>
 </div>
 
 <dialog id="dHelp">
  <h2>Jak hrát</h2>
- <p>Uhádni pětipísmenné slovo na šest pokusů. Po každém pokusu se políčka obarví:</p>
+ <p class="imp"><b>Důležité: délka slova se každý den mění.</b> Slovo může mít 4 až 7 písmen. Kolik políček vidíš v řádku, tolik písmen má dnešní slovo.</p>
+ <p>Uhádni dnešní slovo na šest pokusů. Po každém pokusu se políčka obarví:</p>
  <div class="ex"><div class="t ok">K</div><div class="t">O</div><div class="t">L</div><div class="t">Á</div><div class="t">Č</div></div>
  <p><b>Zelená</b> — písmeno je na správném místě.</p>
  <div class="ex"><div class="t">H</div><div class="t mid">O</div><div class="t">K</div><div class="t">N</div><div class="t">A</div></div>
@@ -203,7 +205,7 @@ small.note{display:block;margin-top:8px;color:#c4cbe6;font-size:13px}
  <button class="btn" data-close>Zavřít</button>
 </dialog>
 
-<script src="words.js?v=20261217c"></script>
+<script src="words.js?v=20261217d"></script>
 
 <script>
 {
@@ -223,7 +225,7 @@ const dayNum=()=>{const c=CZ();return Math.floor((Date.UTC(c.y,c.m-1,c.d)-Date.U
    - stejné slovo se vrátí nejdřív po 30 dnech, a to v jiný den v týdnu i jiný den v měsíci,
    - přednost mají slova, která ještě nepadla, potom ta nejdéle nehraná,
    - Po–Čt lehké, pátek střední, o víkendu jeden den střední a jeden oříšek (první dva týdny bez oříšků). */
-const HIST=["ZORKA"]; // 9. 12. už nový rozvrh
+const HIST=["OTAKAR"]; // 9. 12. už nový rozvrh
 const D0=Date.UTC(2026,11,17),dt=d=>new Date(D0+d*864e5),wd=d=>dt(d).getUTCDay(),md=d=>dt(d).getUTCDate();
 const lvl=w=>w[4]||2,XMAS="Vánoce u nás i na Slovensku";
 /* vánoční slova jen od 25. 11. do Tří králů, ve všední dny mají přednost */
@@ -247,13 +249,15 @@ function pickDay(D){
   last[i]=d;if(d==D)res=i}
  return W[res];
 }
-const DAY=dayNum(),ans=pickDay(Math.max(0,DAY)),LV=lvl(ans);
+const DAY=dayNum(),ans=pickDay(Math.max(0,DAY)),LV=lvl(ans),N=[...ans[0]].length;
+const pis=n=>n+" "+(n>=2&&n<=4?"písmena":"písmen");
+document.documentElement.style.setProperty("--n",N);
 let guesses=[],cur="",done=false,hint=0,sent=false,busy=false;
 {const s=store.get("sl_day",{});if(s.date==today()&&s.word==ans[0]){guesses=s.g||[];done=!!s.done;hint=s.hint?1:0;sent=!!s.sent}}
-$("num").textContent="Slovo č. "+(DAY+1);
+$("num").textContent="Slovo č. "+(DAY+1)+" · "+pis(N);
 function save(){store.set("sl_day",{date:today(),word:ans[0],g:guesses,done,hint,sent})}
 function score(g,a){
- const r=Array(5).fill("no"),A=[...a],G=[...g],left={};
+ const r=Array([...a].length).fill("no"),A=[...a],G=[...g],left={};
  A.forEach((c,i)=>{if(G[i]==c)r[i]="ok";else left[c]=(left[c]||0)+1});
  G.forEach((c,i)=>{if(r[i]!="ok"&&left[c]){r[i]="mid";left[c]--}});
  return r;
@@ -263,7 +267,7 @@ function render(){
  $("grid").innerHTML=Array.from({length:6},(_,r)=>{
   const g=guesses[r],live=r==guesses.length&&!done;
   const sc=g?score(g,a):null,letters=g?[...g]:live?[...cur]:[];
-  return `<div class="row" id="r${r}">`+Array.from({length:5},(_,i)=>{
+  return `<div class="row" id="r${r}">`+Array.from({length:N},(_,i)=>{
    const L=letters[i]||"";const cls=sc?" "+sc[i]:L?" f":"";
    return `<div class="t${cls}">${L}</div>`}).join("")+"</div>"}).join("");
  const st={};guesses.forEach(g=>score(g,a).forEach((s,i)=>{const c=[...g][i],p=st[c];if(s=="ok"||(s=="mid"&&p!="ok")||(!p))st[c]=s}));
@@ -298,11 +302,11 @@ function key(k){
  if(done||busy)return;
  if(k=="⌫"||k=="BACKSPACE"){cur=[...cur].slice(0,-1).join("");typeRow();return}
  if(k=="ENTER"){submit();return}
- if(OK.has(k)&&[...cur].length<5){cur+=k;typeRow()}
+ if(OK.has(k)&&[...cur].length<N){cur+=k;typeRow()}
 }
 function submit(){
  const r=$("r"+guesses.length);
- if([...cur].length<5){msg("Málo písmen — slovo má pět.");r.classList.remove("shake");void r.offsetWidth;r.classList.add("shake");return}
+ if([...cur].length<N){msg("Málo písmen — dnešní slovo má "+pis(N)+".");r.classList.remove("shake");void r.offsetWidth;r.classList.add("shake");return}
  const g=cur,sc=score(g,ans[0]);busy=true;
  const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
  [...r.children].forEach((t,i)=>setTimeout(()=>{t.classList.add("rev");setTimeout(()=>{t.classList.remove("f");t.classList.add(sc[i])},reduce?0:220)},reduce?0:i*180));
@@ -350,7 +354,7 @@ $("cnt").textContent=W.length;
    q.onclick=e=>{e.stopPropagation();set(bb.hidden)};bb.querySelector(".x").onclick=()=>{set(false);q.focus()};bb.onclick=e=>e.stopPropagation();
    document.addEventListener("click",()=>set(false));document.addEventListener("keydown",e=>{if(e.key=="Escape"&&!bb.hidden){set(false);q.focus()}})}}}
 render();
-if(!store.get("sl_seen",false)){store.set("sl_seen",true);$("dHelp").showModal()}
+if(!store.get("rs_rules_v2",false)){store.set("rs_rules_v2",true);$("dHelp").showModal()}
 }
 </script>
 <script src="decor.js?v=20261211a"></script>
