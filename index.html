@@ -191,7 +191,7 @@ small.note{display:block;margin-top:8px;color:#c4cbe6;font-size:13px}
  <p><b>Oranžová</b> — písmeno ve slově je, ale jinde.</p>
  <div class="ex"><div class="t">Š</div><div class="t">T</div><div class="t no">A</div><div class="t">T</div><div class="t">L</div></div>
  <p><b>Šedá</b> — písmeno ve slově není.</p>
- <p>Háčky a čárky píšeš spodní řadou klávesnice nebo rovnou z české klávesnice počítače. Kategorie napoví, odkud vítr vane. Když nevíš, klikni na nápovědu, a když ani ta nestačí, ukáže ti hra první písmeno.</p>
+ <p>Háčky a čárky píšeš spodní řadou klávesnice nebo rovnou z české klávesnice počítače. Kategorie napoví, odkud vítr vane. Když nevíš, klikni na nápovědu. Je to hádanka, ne návod.</p>
  <p><b>Hvězdičky u slova</b> ukazují, jak těžké je dnešní slovo: <b>★☆☆ lehké</b> je běžné slovo z show nebo slangu. <b>★★☆ středně těžké</b> je z pořadů, soutěží nebo slovenštiny. <b>★★★ oříšek</b> je málo známý výraz, a proto má štědrou nápovědu.</p>
  <p><b>Obtížnost během týdne:</b> pondělí až čtvrtek lehká slova, v pátek středně těžké, o víkendu přijde jeden oříšek. Každý den je nové slovo, stejné pro všechny, a žádné se nevrátí dřív než za měsíc.</p>
  <button class="btn" data-close>Jdu hrát</button>
@@ -203,7 +203,7 @@ small.note{display:block;margin-top:8px;color:#c4cbe6;font-size:13px}
  <button class="btn" data-close>Zavřít</button>
 </dialog>
 
-<script src="words.js?v=20261217b"></script>
+<script src="words.js?v=20261217c"></script>
 
 <script>
 {
@@ -249,7 +249,7 @@ function pickDay(D){
 }
 const DAY=dayNum(),ans=pickDay(Math.max(0,DAY)),LV=lvl(ans);
 let guesses=[],cur="",done=false,hint=0,sent=false,busy=false;
-{const s=store.get("sl_day",{});if(s.date==today()&&s.word==ans[0]){guesses=s.g||[];done=!!s.done;hint=s.hint===true?1:(+s.hint||0);sent=!!s.sent}}
+{const s=store.get("sl_day",{});if(s.date==today()&&s.word==ans[0]){guesses=s.g||[];done=!!s.done;hint=s.hint?1:0;sent=!!s.sent}}
 $("num").textContent="Slovo č. "+(DAY+1);
 function save(){store.set("sl_day",{date:today(),word:ans[0],g:guesses,done,hint,sent})}
 function score(g,a){
@@ -274,9 +274,8 @@ function render(){
  b.title=["","Obtížnost dnešního slova: lehké, běžné slovo, které zná skoro každý.","Obtížnost dnešního slova: středně těžké, pořad, soutěž nebo slovenský výraz.","Obtížnost dnešního slova: oříšek, málo známý výraz. Má štědrou nápovědu."][LV]+" Klikni pro vysvětlení.";
  b.setAttribute("aria-label",b.title);b.onclick=()=>$("dHelp").showModal()}
  if(hint||done){
-  h.innerHTML=`<b>Nápověda:</b> ${esc(ans[2])}`+(hint>=2?`<br><b>První písmeno:</b> ${[...ans[0]][0]}`:"")+
-   (!done&&hint==1?`<div><button class="hb hb2" id="bHint2">Pořád nic? Ukaž první písmeno</button></div>`:"");
-  h.className="hint on";const b2=$("bHint2");if(b2)b2.onclick=()=>{hint=2;save();render()}}
+  h.innerHTML=`<b>Nápověda:</b> ${esc(ans[2])}`;
+  h.className="hint on"}
  else{h.innerHTML=`<button class="hb" id="bHint">Potřebuješ nápovědu?</button>`;h.className="hint";$("bHint").onclick=()=>{hint=1;save();render()}}
  const rv=$("rev");
  if(done){const won=guesses.at(-1)==a;
