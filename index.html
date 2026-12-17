@@ -203,7 +203,7 @@ small.note{display:block;margin-top:8px;color:#c4cbe6;font-size:13px}
  <button class="btn" data-close>Zavřít</button>
 </dialog>
 
-<script src="words.js?v=20261217a"></script>
+<script src="words.js?v=20261217b"></script>
 
 <script>
 {
@@ -223,7 +223,7 @@ const dayNum=()=>{const c=CZ();return Math.floor((Date.UTC(c.y,c.m-1,c.d)-Date.U
    - stejné slovo se vrátí nejdřív po 30 dnech, a to v jiný den v týdnu i jiný den v měsíci,
    - přednost mají slova, která ještě nepadla, potom ta nejdéle nehraná,
    - Po–Čt lehké, pátek střední, o víkendu jeden den střední a jeden oříšek (první dva týdny bez oříšků). */
-const HIST=[]; // 9. 12. už nový rozvrh
+const HIST=["ZORKA"]; // 9. 12. už nový rozvrh
 const D0=Date.UTC(2026,11,17),dt=d=>new Date(D0+d*864e5),wd=d=>dt(d).getUTCDay(),md=d=>dt(d).getUTCDate();
 const lvl=w=>w[4]||2,XMAS="Vánoce u nás i na Slovensku";
 /* vánoční slova jen od 25. 11. do Tří králů, ve všední dny mají přednost */
