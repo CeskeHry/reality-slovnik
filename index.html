@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<link rel="stylesheet" href="fonts/fonts.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reality slovník</title>
+<meta name="claude:search" content="Česko-slovenská denní slovní hra ve stylu Wordle. Na šest pokusů uhádneš pětipísmenné slovo z reality show, seznamovacích pořadů a soutěží, zejména z nabídky Oneplay. Háčky a čárky se počítají, s nápovědou a vysvětlením po hře.">
+<meta name="description" content="Česko-slovenská denní slovní hra ve stylu Wordle. Každý den jedno slovo z reality show a seznamovacích pořadů.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Reality slovník">
+<meta property="og:title" content="Reality slovník – česko-slovenská denní slovní hra">
+<meta property="og:description" content="Uhádni slovo dne z reality show a seznamovacích pořadů na šest pokusů.">
+<meta property="og:url" content="https://ceskehry.github.io/reality-slovnik/">
+<meta property="og:image" content="https://ceskehry.github.io/reality-slovnik/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="cs_CZ">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://ceskehry.github.io/reality-slovnik/og.png">
+<meta name="theme-color" content="#1b2f6e">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="artifact-thumbnail" href="og.png">
+<style>
+/* VOICE: hravá, lidová, ale uklizená — jako dobrá jarmareční hra.
+   IDEA: modrotiskový ubrus, na kterém leží lněná deska s hrou.
+   PICTURE: herní mřížka je obraz; nad ní pruh vyšívaných kvítků z modrotisku.
+   COLOUR and TYPE: indigo modrotisku, zelená = správně, oranžová = jinde, šedá = není; Yeseva One + Rubik.
+   LAYOUT: jeden sloupec: titulek, kategorie, mřížka, klávesnice; dole slovníček. */
+:root{color-scheme:light dark;
+--indigo:#1b2f6e;--indigo2:#14244f;
+--bg:light-dark(#1b2f6e,#0e1733);
+--card:light-dark(#fbf8f1,#18213f);
+--ink:light-dark(#1a1d2b,#eef0f8);
+--muted:light-dark(#5b6076,#a8afc8);
+--line:light-dark(#d9d3c4,#2c3963);
+--key:light-dark(#e8e2d4,#2a3561);
+--ok:#3f9b45;--mid:#e8811a;--no:light-dark(#8a8d94,#4a4d55)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip;
+background-color:var(--bg);
+background-image:radial-gradient(circle at 50% 50%,rgba(255,255,255,.16) 2.2px,transparent 2.6px),
+radial-gradient(circle at 50% 50%,rgba(255,255,255,.09) 1.2px,transparent 1.6px);
+background-size:28px 28px,28px 28px;background-position:0 0,14px 14px;min-height:100vh}
+.wrap{max-width:560px;margin:0 auto;padding:clamp(14px,3vw,28px) 12px 40px}
+.orn{display:block;width:100%;height:44px;color:#fff;opacity:.9}
+.games{display:flex;gap:6px;justify-content:center;margin:4px 0 12px;flex-wrap:wrap}
+.games a{color:#fff;text-decoration:none;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:8px 16px;font-weight:600;font-size:15px}
+.games a[aria-current]{background:#fff;color:var(--indigo)}
+.card{background:var(--card);border-radius:18px;padding:18px clamp(12px,3vw,24px) 20px;box-shadow:0 18px 40px rgba(0,0,0,.35);position:relative}
+header{display:flex;align-items:center;gap:10px;justify-content:space-between}
+h1{word-spacing:-.12em;font:400 clamp(30px,7vw,42px)/1.05 "Yeseva One",Georgia,serif;margin:0;color:var(--ink);text-wrap:balance}
+.icons{display:flex;gap:6px}
+button{font:inherit;color:inherit;cursor:pointer}
+.ib{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:transparent;font-weight:800;font-size:18px}
+.ib:focus-visible,.k:focus-visible,.btn:focus-visible,select:focus-visible{outline:3px solid var(--mid);outline-offset:2px}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 14px;color:var(--muted);font-size:14px}
+.lv{border:1px solid var(--line);background:transparent;border-radius:999px;padding:2px 10px;font-weight:600;font-size:13px;color:var(--ink);min-height:28px}
+.lv .off{opacity:.3}
+.lv:focus-visible{outline:3px solid var(--mid);outline-offset:2px}
+.lv.l3{border-color:var(--mid);color:var(--mid)}
+.hb2{margin-top:8px}
+.prov{margin:-4px 0 12px;text-align:center;font:italic 15px/1.4 Georgia,serif;color:var(--muted);text-wrap:balance}
+.prov{position:relative}
+.pq{display:inline;font:inherit;color:inherit;background:none;border:0;padding:0;margin-inline-start:6px;vertical-align:1px}
+.pq span{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;border:1px solid var(--muted);font:700 13px/1 Rubik,sans-serif;font-style:normal;color:var(--ink)}
+.pq{min-width:32px;min-height:32px}
+.pq:focus-visible span{outline:3px solid var(--mid);outline-offset:2px}
+.pq[aria-expanded=true] span{background:var(--mid);border-color:var(--mid);color:#fff}
+.bub{position:absolute;z-index:5;left:50%;top:calc(100% + 10px);transform:translateX(-50%);width:min(340px,92vw);text-align:start;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px 36px 12px 14px;box-shadow:0 12px 30px rgba(0,0,0,.35);font:14px/1.5 Rubik,sans-serif;font-style:normal}
+.bub::before{content:"";position:absolute;top:-7px;left:var(--ax,50%);width:12px;height:12px;background:var(--card);border-left:1px solid var(--line);border-top:1px solid var(--line);transform:translateX(-50%) rotate(45deg)}
+.bub[hidden]{display:none}
+.bub strong{display:block;margin-bottom:4px;font-size:13px}
+.bub .x{position:absolute;top:4px;right:4px;width:32px;height:32px;border:0;background:none;color:var(--muted);font-size:18px}
+.prov b{font:600 11px/1 Rubik,sans-serif;letter-spacing:.08em;text-transform:uppercase;display:block;margin-bottom:3px;font-style:normal}
+.tag{background:var(--indigo);color:#fff;border-radius:999px;padding:3px 12px;font-weight:600}
+#num{margin-inline-start:auto}
+.hint{margin:0 0 12px;text-align:center;font-size:15px}
+.hint.on{text-align:start;background:light-dark(#f1ebde,#222c52);border-radius:10px;padding:10px 14px}
+.hb{border:1px dashed var(--muted);background:transparent;border-radius:999px;padding:8px 16px;min-height:44px;color:var(--ink)}
+.reveal p{margin:8px 0 0}.reveal b.w{font:400 26px/1.1 "Yeseva One",serif}
+.cmp{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.cmp .ch{font-size:17px}.cmp .sm{color:var(--muted);font-size:14px;margin:2px 0 8px}
+.dist span{width:14px;text-align:center}
+.next{margin-top:12px;font-size:15px}.next b{font-variant-numeric:tabular-nums}
+#grid{display:grid;grid-template-rows:repeat(6,1fr);gap:6px;width:min(100%,340px);margin:0 auto}
+.row{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.t{aspect-ratio:1;display:grid;place-items:center;border:2px solid var(--line);border-radius:8px;font:800 clamp(24px,7vw,32px)/1 Rubik,sans-serif;text-transform:uppercase;background:var(--card)}
+.t.f{border-color:var(--muted);animation:pop .12s}
+.t.ok,.t.mid,.t.no{color:#fff;border-color:transparent}
+.t.ok{background:var(--ok)}.t.mid{background:var(--mid)}.t.no{background:var(--no)}
+.t.rev{animation:flip .45s both}
+.row.shake{animation:shake .4s}
+@keyframes pop{50%{transform:scale(1.08)}}
+@keyframes flip{0%{transform:rotateX(0)}50%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+@media(prefers-reduced-motion:reduce){.t,.row{animation:none!important}}
+#msg{min-height:28px;text-align:center;font-weight:600;margin:10px 0 4px}
+#kb{display:grid;gap:6px;margin-top:6px}
+.kr{display:flex;gap:4px;justify-content:center}
+.k{flex:1 1 0;max-width:44px;height:50px;border:0;border-radius:7px;background:var(--key);font-weight:600;font-size:16px;padding:0}
+.k.w{max-width:72px;flex:1.6 1 0;font-size:13px}
+.kr.dia .k{height:44px;background:light-dark(#d8e0f4,#33427a)}
+.k.ok{background:var(--ok);color:#fff}.k.mid{background:var(--mid);color:#fff}.k.no{background:var(--no);color:#fff}
+.reveal{display:none;margin-top:14px;padding:14px 16px;border-radius:12px;background:light-dark(#f1ebde,#222c52);border-inline-start:6px solid var(--ok)}
+.reveal.on{display:block}
+.btn{border:0;border-radius:10px;background:var(--ok);color:#fff;font-weight:600;padding:10px 16px;min-height:44px;margin-top:10px;margin-inline-end:8px}
+.btn.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+dialog{border:0;border-radius:16px;background:var(--card);color:var(--ink);max-width:min(520px,92vw);padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+dialog::backdrop{background:rgba(10,18,45,.6)}
+dialog h2{font:400 26px/1.1 "Yeseva One",serif;margin:0 0 10px}
+.ex{display:flex;gap:4px;margin:6px 0}.ex .t{width:36px;font-size:18px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;text-align:center;margin:10px 0}
+.stats b{display:block;font-size:28px;line-height:1.1}.stats span{font-size:13px;color:var(--muted)}
+.dist div{display:flex;align-items:center;gap:8px;margin:3px 0;font-size:14px}
+.dist i{display:block;background:var(--no);color:#fff;font-style:normal;padding:1px 8px;border-radius:4px;text-align:right;min-width:24px}
+.dist i.cur{background:var(--ok)}
+.lex{margin-top:22px;color:#fff}
+.lex h2{font:400 26px/1.1 "Yeseva One",serif;margin:0 0 6px}
+.lex p{margin:0 0 10px;color:#d6dcf2;font-size:15px}
+.lex ul{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:6px}
+.lex li{background:rgba(255,255,255,.12);border-radius:999px;padding:4px 12px;font-size:14px}
+.lex details{background:rgba(0,0,0,.18);border-radius:12px;padding:10px 14px}
+.lex summary{cursor:pointer;font-weight:600;min-height:32px}
+small.note{display:block;margin-top:8px;color:#c4cbe6;font-size:13px}
+@media(max-width:400px){.k{height:46px;font-size:15px}.kr{gap:3px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<svg class="orn" viewBox="0 0 560 44" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+ <defs>
+  <g id="fl" fill="currentColor">
+   <circle cx="0" cy="0" r="4"/>
+   <ellipse cx="0" cy="-10" rx="4" ry="7"/><ellipse cx="0" cy="10" rx="4" ry="7"/>
+   <ellipse cx="-10" cy="0" rx="7" ry="4"/><ellipse cx="10" cy="0" rx="7" ry="4"/>
+   <circle cx="0" cy="0" r="2" fill="#1b2f6e"/>
+  </g>
+  <g id="lf" fill="currentColor"><path d="M0 0c8-10 20-10 26 0-6 10-18 10-26 0z" opacity=".75"/><circle cx="34" cy="0" r="2.5"/></g>
+ </defs>
+ <path d="M0 22H560" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2 6" opacity=".6"/>
+ <use href="#fl" x="40" y="22"/><use href="#lf" x="58" y="22"/>
+ <use href="#fl" x="160" y="22"/><use href="#lf" x="178" y="22"/>
+ <use href="#fl" x="280" y="22" transform="scale(1)"/>
+ <use href="#lf" x="236" y="22" transform="rotate(180 249 22)"/><use href="#lf" x="298" y="22"/>
+ <use href="#fl" x="400" y="22"/><use href="#lf" x="356" y="22" transform="rotate(180 369 22)"/>
+ <use href="#fl" x="520" y="22"/><use href="#lf" x="476" y="22" transform="rotate(180 489 22)"/>
+</svg>
+<nav class="games" aria-label="Hry">
+ <a href="./" aria-current="page">Slovo dne</a>
+  </nav>
+<main class="card">
+ <header>
+  <h1>Reality slovník</h1>
+  <div class="icons">
+   <button class="ib" id="bHelp" aria-label="Pravidla">?</button>
+   <button class="ib" id="bStats" aria-label="Statistiky">▥</button>
+  </div>
+ </header>
+ <div class="meta">
+  <span class="tag" id="cat"></span>
+  <button class="lv" id="lv" type="button"></button>
+  <span id="num"></span>
+ </div>
+ <p class="prov" id="prov"></p>
+ <div class="hint" id="hint"></div>
+ <div id="grid" aria-label="Herní mřížka"></div>
+ <div id="msg" role="status" aria-live="polite"></div>
+ <div id="kb"></div>
+ <div class="reveal" id="rev"></div>
+</main>
+
+<section class="lex">
+ <details>
+  <summary>Odkud slova jsou (<span id="cnt"></span> slov)</summary>
+  <p>Slova jsou z reality show, hlavně z nabídky Oneplay (Love Island, Bachelor, Farma, Party Shore a další), k tomu z české a slovenské soutěžní scény a obecného slangu. Háčky a čárky se počítají: Č není C a Á není A.</p>
+  <ul id="cats"></ul>
+  <small class="note">Tipovat můžeš jakékoli pětipísmenné slovo — slovník kontroluje jen hledané slovo, ne tvoje pokusy.</small>
+ </details>
+</section>
+</div>
+
+<dialog id="dHelp">
+ <h2>Jak hrát</h2>
+ <p>Uhádni pětipísmenné slovo na šest pokusů. Po každém pokusu se políčka obarví:</p>
+ <div class="ex"><div class="t ok">K</div><div class="t">O</div><div class="t">L</div><div class="t">Á</div><div class="t">Č</div></div>
+ <p><b>Zelená</b> — písmeno je na správném místě.</p>
+ <div class="ex"><div class="t">H</div><div class="t mid">O</div><div class="t">K</div><div class="t">N</div><div class="t">A</div></div>
+ <p><b>Oranžová</b> — písmeno ve slově je, ale jinde.</p>
+ <div class="ex"><div class="t">Š</div><div class="t">T</div><div class="t no">A</div><div class="t">T</div><div class="t">L</div></div>
+ <p><b>Šedá</b> — písmeno ve slově není.</p>
+ <p>Háčky a čárky píšeš spodní řadou klávesnice nebo rovnou z české klávesnice počítače. Kategorie napoví, odkud vítr vane. Když nevíš, klikni na nápovědu, a když ani ta nestačí, ukáže ti hra první písmeno.</p>
+ <p><b>Hvězdičky u slova</b> ukazují, jak těžké je dnešní slovo: <b>★☆☆ lehké</b> je běžné slovo z show nebo slangu. <b>★★☆ středně těžké</b> je z pořadů, soutěží nebo slovenštiny. <b>★★★ oříšek</b> je málo známý výraz, a proto má štědrou nápovědu.</p>
+ <p><b>Obtížnost během týdne:</b> pondělí až čtvrtek lehká slova, v pátek středně těžké, o víkendu přijde jeden oříšek. Každý den je nové slovo, stejné pro všechny, a žádné se nevrátí dřív než za měsíc.</p>
+ <button class="btn" data-close>Jdu hrát</button>
+</dialog>
+<dialog id="dStats">
+ <h2>Statistiky</h2>
+ <div class="stats" id="st"></div>
+ <div class="dist" id="dist"></div>
+ <button class="btn" data-close>Zavřít</button>
+</dialog>
+
+<script src="words.js?v=20261217a"></script>
+
+<script>
+{
+const W=window.SLOVA;
+const KB=[["Q","W","E","R","T","Z","U","I","O","P","Ú"],["A","S","D","F","G","H","J","K","L","Ů"],["ENTER","Y","X","C","V","B","N","M","⌫"],["Ě","Š","Č","Ř","Ž","Ý","Á","Í","É","Ť","Ď","Ň","Ó"]];
+const OK=new Set(KB.flat().filter(k=>k.length==1&&k!="⌫"));
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+// Den se mění všem o půlnoci podle českého času (Europe/Prague), ať je hráč kdekoli.
+const CZ=()=>{const d=new Date();try{const p=Object.fromEntries(new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Prague",year:"numeric",month:"numeric",day:"numeric",hour:"numeric",minute:"numeric",second:"numeric",hourCycle:"h23"}).formatToParts(d).map(x=>[x.type,x.value]));return{y:+p.year,m:+p.month,d:+p.day,s:(+p.hour%24)*3600+ +p.minute*60+ +p.second}}catch(e){return{y:d.getFullYear(),m:d.getMonth()+1,d:d.getDate(),s:d.getHours()*3600+d.getMinutes()*60+d.getSeconds()}}};
+const today=()=>{const c=CZ();return c.y+"-"+String(c.m).padStart(2,"0")+"-"+String(c.d).padStart(2,"0")};
+const dayNum=()=>{const c=CZ();return Math.floor((Date.UTC(c.y,c.m-1,c.d)-Date.UTC(2026,11,17))/864e5)};
+/* Rozvrh slov:
+   - dny 1.–9. 12. 2026 jsou pevně dané (už se hrály),
+   - stejné slovo se vrátí nejdřív po 30 dnech, a to v jiný den v týdnu i jiný den v měsíci,
+   - přednost mají slova, která ještě nepadla, potom ta nejdéle nehraná,
+   - Po–Čt lehké, pátek střední, o víkendu jeden den střední a jeden oříšek (první dva týdny bez oříšků). */
+const HIST=[]; // 9. 12. už nový rozvrh
+const D0=Date.UTC(2026,11,17),dt=d=>new Date(D0+d*864e5),wd=d=>dt(d).getUTCDay(),md=d=>dt(d).getUTCDate();
+const lvl=w=>w[4]||2,XMAS="Vánoce u nás i na Slovensku";
+/* vánoční slova jen od 25. 11. do Tří králů, ve všední dny mají přednost */
+const season=d=>{const x=dt(d),m=x.getUTCMonth(),n=x.getUTCDate();return m==11||(m==0&&n<=6)||(m==10&&n>=25)};
+function target(d){const w=wd(d);if(w>=1&&w<=4)return 1;if(w==5)return 2;
+ if(d<23)return 2;const odd=Math.floor((d+1)/7)%2;return (w==0)!=(odd==1)?3:2}
+function rngFor(d){let s=(d*2654435761+97)>>>0;return()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+function pickDay(D){
+ const idx=new Map(W.map((w,i)=>[w[0],i])),last=W.map(()=>null),all=W.map((_,j)=>j);let res=0;
+ for(let d=0;d<=D;d++){let i;
+  if(d<HIST.length&&idx.has(HIST[d]))i=idx.get(HIST[d]);
+  else{const t=target(d),r=rngFor(d);
+   const elig=j=>last[j]==null||(d-last[j]>=30&&wd(last[j])!=wd(d)&&md(last[j])!=md(d));
+   const xm=j=>W[j][1]==XMAS,inS=season(d);
+   let c=[];if(inS&&t==1)c=all.filter(j=>xm(j)&&lvl(W[j])==1&&elig(j));
+   for(let tt=t;tt>=1&&!c.length;tt--)c=all.filter(j=>lvl(W[j])==tt&&elig(j)&&(inS||!xm(j)));
+   if(!c.length)c=all.filter(elig);if(!c.length)c=all.slice();
+   const fresh=c.filter(j=>last[j]==null);
+   const pool=fresh.length?fresh:c.sort((a,b)=>last[a]-last[b]).slice(0,8);
+   i=pool[Math.floor(r()*pool.length)]}
+  last[i]=d;if(d==D)res=i}
+ return W[res];
+}
+const DAY=dayNum(),ans=pickDay(Math.max(0,DAY)),LV=lvl(ans);
+let guesses=[],cur="",done=false,hint=0,sent=false,busy=false;
+{const s=store.get("sl_day",{});if(s.date==today()&&s.word==ans[0]){guesses=s.g||[];done=!!s.done;hint=s.hint===true?1:(+s.hint||0);sent=!!s.sent}}
+$("num").textContent="Slovo č. "+(DAY+1);
+function save(){store.set("sl_day",{date:today(),word:ans[0],g:guesses,done,hint,sent})}
+function score(g,a){
+ const r=Array(5).fill("no"),A=[...a],G=[...g],left={};
+ A.forEach((c,i)=>{if(G[i]==c)r[i]="ok";else left[c]=(left[c]||0)+1});
+ G.forEach((c,i)=>{if(r[i]!="ok"&&left[c]){r[i]="mid";left[c]--}});
+ return r;
+}
+function render(){
+ const a=ans[0];
+ $("grid").innerHTML=Array.from({length:6},(_,r)=>{
+  const g=guesses[r],live=r==guesses.length&&!done;
+  const sc=g?score(g,a):null,letters=g?[...g]:live?[...cur]:[];
+  return `<div class="row" id="r${r}">`+Array.from({length:5},(_,i)=>{
+   const L=letters[i]||"";const cls=sc?" "+sc[i]:L?" f":"";
+   return `<div class="t${cls}">${L}</div>`}).join("")+"</div>"}).join("");
+ const st={};guesses.forEach(g=>score(g,a).forEach((s,i)=>{const c=[...g][i],p=st[c];if(s=="ok"||(s=="mid"&&p!="ok")||(!p))st[c]=s}));
+ $("kb").innerHTML=KB.map((row,ri)=>`<div class="kr${ri==3?" dia":""}">`+row.map(k=>`<button class="k${k.length>1?" w":""}${st[k]?" "+st[k]:""}" data-k="${k}" aria-label="${k=="⌫"?"Smazat":k=="ENTER"?"Potvrdit":k}">${k=="ENTER"?"Enter":k}</button>`).join("")+"</div>").join("");
+ $("cat").textContent=ans[1];
+ const h=$("hint");
+ {const b=$("lv");b.innerHTML=`<span aria-hidden="true">${"★".repeat(LV)}<span class="off">${"★".repeat(3-LV)}</span></span> `+["","lehké slovo","středně těžké","oříšek"][LV];b.className="lv l"+LV;
+ b.title=["","Obtížnost dnešního slova: lehké, běžné slovo, které zná skoro každý.","Obtížnost dnešního slova: středně těžké, pořad, soutěž nebo slovenský výraz.","Obtížnost dnešního slova: oříšek, málo známý výraz. Má štědrou nápovědu."][LV]+" Klikni pro vysvětlení.";
+ b.setAttribute("aria-label",b.title);b.onclick=()=>$("dHelp").showModal()}
+ if(hint||done){
+  h.innerHTML=`<b>Nápověda:</b> ${esc(ans[2])}`+(hint>=2?`<br><b>První písmeno:</b> ${[...ans[0]][0]}`:"")+
+   (!done&&hint==1?`<div><button class="hb hb2" id="bHint2">Pořád nic? Ukaž první písmeno</button></div>`:"");
+  h.className="hint on";const b2=$("bHint2");if(b2)b2.onclick=()=>{hint=2;save();render()}}
+ else{h.innerHTML=`<button class="hb" id="bHint">Potřebuješ nápovědu?</button>`;h.className="hint";$("bHint").onclick=()=>{hint=1;save();render()}}
+ const rv=$("rev");
+ if(done){const won=guesses.at(-1)==a;
+  rv.innerHTML=`<div>${won?(LV==3?"Oříšek rozlousknut! ":"Výborně! ")+"Uhodnuto na "+guesses.length+". pokus"+(hint?" s nápovědou":" bez nápovědy — klobouk dolů")+".":"Tentokrát ne. Hledané slovo:"}</div><b class="w">${a}</b> <span class="tag">${esc(ans[1])}</span><p>${esc(ans[3])}</p>`+
+  ``+
+  `<div class="next">Další slovo za <b id="cd">--:--:--</b></div>`+
+  `<button class="btn" id="bShare">Kopírovat výsledek</button><button class="btn alt" id="bSt">Moje statistiky</button>`;
+  rv.classList.add("on");
+  $("bShare").onclick=share;$("bSt").onclick=showStats;
+  tick();
+ }else{rv.classList.remove("on");rv.innerHTML=""}
+}
+function tick(){const e=$("cd");if(!e)return;const s=Math.max(0,86400-CZ().s);
+ if(s==0){location.reload();return}
+ e.textContent=[s/3600|0,(s/60|0)%60,s%60].map(x=>String(x).padStart(2,"0")).join(":")}
+const tk=setInterval(tick,1000);
+function msg(t,ms=1800){$("msg").textContent=t;clearTimeout(msg.h);if(ms)msg.h=setTimeout(()=>$("msg").textContent="",ms)}
+function typeRow(){const r=$("r"+guesses.length);if(!r)return;[...r.children].forEach((t,i)=>{const L=[...cur][i]||"";t.textContent=L;t.className="t"+(L?" f":"")})}
+function key(k){
+ if(done||busy)return;
+ if(k=="⌫"||k=="BACKSPACE"){cur=[...cur].slice(0,-1).join("");typeRow();return}
+ if(k=="ENTER"){submit();return}
+ if(OK.has(k)&&[...cur].length<5){cur+=k;typeRow()}
+}
+function submit(){
+ const r=$("r"+guesses.length);
+ if([...cur].length<5){msg("Málo písmen — slovo má pět.");r.classList.remove("shake");void r.offsetWidth;r.classList.add("shake");return}
+ const g=cur,sc=score(g,ans[0]);busy=true;
+ const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+ [...r.children].forEach((t,i)=>setTimeout(()=>{t.classList.add("rev");setTimeout(()=>{t.classList.remove("f");t.classList.add(sc[i])},reduce?0:220)},reduce?0:i*180));
+ setTimeout(()=>{
+  guesses.push(g);cur="";
+  if(g==ans[0]||guesses.length==6){done=true;record(g==ans[0]);msg(g==ans[0]?["Génius!","Mistrovské!","Pecka!","Borec!","Dobrá práce!","Uff, na poslední chvíli!"][guesses.length-1]:"Škoda! Zítra to vyjde.",2500)}
+  else if(guesses.length==3&&!hint)msg("Nevíš si rady? Zkus nápovědu.",2500);
+  save();busy=false;render();
+ },reduce?50:5*180+300);
+}
+function record(won){
+ const s=store.get("sl_stats",{p:0,w:0,str:0,max:0,d:[0,0,0,0,0,0]});
+ if(s.last==today())return;
+ s.last=today();s.p++;if(won){s.w++;s.str++;s.max=Math.max(s.max,s.str);s.d[guesses.length-1]++}else s.str=0;
+ store.set("sl_stats",s);
+}
+function showStats(){
+ const s=store.get("sl_stats",{p:0,w:0,str:0,max:0,d:[0,0,0,0,0,0]});
+ $("st").innerHTML=[[s.p,"her"],[s.p?Math.round(s.w/s.p*100):0,"% výher"],[s.str,"série"],[s.max,"nejdelší"]].map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join("");
+ const m=Math.max(1,...s.d),last=done&&guesses.at(-1)==ans[0]?guesses.length-1:-1;
+ $("dist").innerHTML=s.d.map((v,i)=>`<div><span>${i+1}</span><i class="${i==last?"cur":""}" style="width:${Math.max(8,v/m*100)}%">${v}</i></div>`).join("");
+ $("dStats").showModal();
+}
+async function share(){
+ const em={ok:"🟩",mid:"🟧",no:"⬜"},won=guesses.at(-1)==ans[0];
+ const t=`Reality slovník č. ${DAY+1} ${won?guesses.length:"X"}/6 ${"★".repeat(LV)}${hint?" "+"💡".repeat(hint):""}\n`+guesses.map(g=>score(g,ans[0]).map(s=>em[s]).join("")).join("\n")+"\n"+location.href.split("#")[0];
+ try{await navigator.clipboard.writeText(t);msg("Zkopírováno do schránky.")}catch(e){msg("Kopírování prohlížeč nepovolil.")}
+}
+$("kb").addEventListener("click",e=>{const b=e.target.closest(".k");if(b){key(b.dataset.k);b.blur()}});
+document.addEventListener("keydown",e=>{
+ if(e.ctrlKey||e.metaKey||e.altKey||document.querySelector("dialog[open]"))return;
+ const k=e.key.toUpperCase();
+ if(k=="ENTER"||k=="BACKSPACE"||OK.has(k)){e.preventDefault();key(k)}
+});
+$("bHelp").onclick=()=>$("dHelp").showModal();
+$("bStats").onclick=showStats;
+document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>b.closest("dialog").close());
+$("cats").innerHTML=[...new Set(W.map(w=>w[1]))].map(c=>`<li>${esc(c)} · ${W.filter(w=>w[1]==c).length}</li>`).join("");
+$("cnt").textContent=W.length;
+{const nrm=t=>String(t).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase(),stem=nrm(ans[0]).slice(0,4),safe=x=>x&&!nrm(x[0]+" "+x[1]).includes(stem);
+ const own=(window.PRISLOVI_K_SLOVU||{})[ans[0]],hit=own||((window.PRISLOVI_KATEGORIE||{})[ans[1]]||[]).find(safe),pv=$("prov");
+ if(!hit)pv.hidden=true;
+ else{const[t,ex]=hit;pv.innerHTML=`<b>Přísloví k dnešnímu slovu</b>„${esc(t)}“`+(ex?`<button class="pq" id="pq" type="button" aria-expanded="false" aria-controls="bub" aria-label="Jak to souvisí se slovem?" title="Jak to souvisí se slovem?"><span>?</span></button><div class="bub" id="bub" role="dialog" aria-label="Proč se to říká" hidden><strong>Proč se to říká a jak to souvisí</strong>${esc(ex)}<button class="x" type="button" aria-label="Zavřít">×</button></div>`:"");
+  if(ex){const q=$("pq"),bb=$("bub"),set=o=>{bb.hidden=!o;q.setAttribute("aria-expanded",o);if(o){const qr=q.getBoundingClientRect(),br=bb.getBoundingClientRect();bb.style.setProperty("--ax",Math.round(qr.left+qr.width/2-br.left)+"px")}};
+   q.onclick=e=>{e.stopPropagation();set(bb.hidden)};bb.querySelector(".x").onclick=()=>{set(false);q.focus()};bb.onclick=e=>e.stopPropagation();
+   document.addEventListener("click",()=>set(false));document.addEventListener("keydown",e=>{if(e.key=="Escape"&&!bb.hidden){set(false);q.focus()}})}}}
+render();
+if(!store.get("sl_seen",false)){store.set("sl_seen",true);$("dHelp").showModal()}
+}
+</script>
+<script src="decor.js?v=20261211a"></script>
+</body>
+</html>
